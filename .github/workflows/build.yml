@@ -11,6 +11,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - run: test "$(wc -c < app/src/main/assets/model.bin)" -eq 15997010
       - run: gradle assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk durak.apk
       - run: gh release create build-${{ github.run_number }} durak.apk --title "Durak ${{ github.run_number }}" --notes APK
