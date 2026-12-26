@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,5 +12,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with: { name: durak-llm-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - run: cp app/build/outputs/apk/debug/app-debug.apk durak.apk
+      - run: gh release create build-${{ github.run_number }} durak.apk --title "Durak ${{ github.run_number }}" --notes APK
+        env:
+          GH_TOKEN: ${{ github.token }}
