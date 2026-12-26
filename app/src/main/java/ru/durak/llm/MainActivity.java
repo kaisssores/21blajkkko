@@ -16,11 +16,20 @@ public class MainActivity extends Activity {
         Button stop=new Button(this);stop.setText("Стоп");
         TextView out=new TextView(this);out.setTextSize(18);out.setTextIsSelectable(true);
         ScrollView sc=new ScrollView(this);sc.addView(out);
-        v.addView(in);v.addView(lab);v.addView(bar);v.addView(lab2);v.addView(dumb);v.addView(go);v.addView(stop);v.addView(sc);setContentView(v);
+        v.addView(in);v.addView(lab);v.addView(bar);v.addView(lab2);v.addView(dumb);v.addView(go);v.addView(stop);v.addView(sc);
+        setContentView(v);
         Object lock=new Object();
-        new Thread(()->{try{model=new Model(getAssets().open("model.bin"));runOnUiThread(()->{go.setText("Нести чушь");go.setEnabled(true);});}catch(Exception e){runOnUiThread(()->out.setText(e.toString()));}}).start();
+        new Thread(()->{try{model=new Model(getAssets().open("model.bin"));
+            runOnUiThread(()->{go.setText("Нести чушь");go.setEnabled(true);});
+        }catch(Exception e){runOnUiThread(()->out.setText(e.toString()));}}).start();
         stop.setOnClickListener(x->run++);
-        go.setOnClickListener(x->{int id=++run;String p=in.getText().toString();float t=bar.getProgress()/100f,d=dumb.getProgress()/100f;out.setText(p);new Thread(()->{synchronized(lock){if(id!=run)return;model.generate(p,500,t,d,c->{runOnUiThread(()->{if(id==run)out.append(String.valueOf(c));});return id==run;});}}).start();});
+        go.setOnClickListener(x->{
+            int id=++run;String p=in.getText().toString();float t=bar.getProgress()/100f,d=dumb.getProgress()/100f;out.setText(p);
+            new Thread(()->{synchronized(lock){
+                if(id!=run)return;
+                model.generate(p,500,t,d,c->{runOnUiThread(()->{if(id==run)out.append(String.valueOf(c));});return id==run;});
+            }}).start();
+        });
     }
     protected void onDestroy(){run++;super.onDestroy();}
 }
